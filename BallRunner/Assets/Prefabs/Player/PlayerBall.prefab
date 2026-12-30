@@ -248,14 +248,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a56ca4e9b79c941b4a14d6e7cc442e1f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BallRunner.Player.BallController
-  forwardSpeed: 9.5
-  lateralSpeed: 8.5
-  lateralAcceleration: 26
-  jumpForce: 10.5
+  forwardSpeed: 6.2
+  lateralSpeed: 7.2
+  lateralAcceleration: 24
+  jumpForce: 10.2
   coyoteTime: 0.14
   jumpBufferTime: 0.14
   extraGravity: 18
-  maxLateralSpeed: 10
+  maxLateralSpeed: 8.5
   visualRoot: {fileID: 0}
   visualFX: {fileID: 0}
   groundMask:

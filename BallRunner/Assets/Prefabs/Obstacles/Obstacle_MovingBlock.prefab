@@ -164,7 +164,7 @@ PrefabInstance:
       addedObject: {fileID: 4182957886311477564}
     - targetCorrespondingSourceObject: {fileID: 8164078558771037576, guid: 46d7842baafad488c9802737d9f163b9, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 335482653404569745}
+      addedObject: {fileID: 4016624478939425154}
   m_SourcePrefab: {fileID: 100100000, guid: 46d7842baafad488c9802737d9f163b9, type: 3}
 --- !u!1 &2943316917582161090 stripped
 GameObject:
@@ -193,7 +193,7 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -2432090755550338912, guid: 46d7842baafad488c9802737d9f163b9, type: 3}
---- !u!114 &335482653404569745
+--- !u!114 &4016624478939425154
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

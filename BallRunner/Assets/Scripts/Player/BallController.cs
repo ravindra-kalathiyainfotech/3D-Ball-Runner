@@ -31,12 +31,14 @@ namespace BallRunner.Player
         private bool _wasGrounded = true;
         private float _coyoteTimer;
         private float _jumpBufferTimer;
+        private bool _usedDoubleJump;
         private float _horizontalInput;
         private float _touchMoveInput;
         private Vector2 _swipeStart;
         private bool _swipeActive;
         private float _swipeLateralPulse;
         private float _swipePulseTimer;
+        private float _shieldInvulnTimer;
         private bool _isDead;
         private bool _isFinished;
 
@@ -59,7 +61,6 @@ namespace BallRunner.Player
                 var found = transform.Find("Visual");
                 visualRoot = found != null ? found : transform;
             }
-
             if (visualFX == null)
                 visualFX = GetComponent<BallVisualFX>();
         }
@@ -69,7 +70,6 @@ namespace BallRunner.Player
             if (GameManager.Instance == null) return;
             var state = GameManager.Instance.State;
 
-            // Escape / Pause shortcut on PC
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 if (state == GameState.Playing || state == GameState.Paused)
@@ -82,6 +82,9 @@ namespace BallRunner.Player
                 return;
             }
 
+            if (_shieldInvulnTimer > 0f)
+                _shieldInvulnTimer -= Time.deltaTime;
+
             ReadKeyboardInput();
             ReadSwipeInput();
 
@@ -91,19 +94,15 @@ namespace BallRunner.Player
                 if (_swipePulseTimer <= 0f) _swipeLateralPulse = 0f;
             }
 
-            _horizontalInput = Mathf.Clamp(_horizontalInput + _touchMoveInput + _swipeLateralPulse, -1f, 1f);
+            float sens = SaveManager.Data.touchSensitivity;
+            _horizontalInput = Mathf.Clamp(_horizontalInput + (_touchMoveInput + _swipeLateralPulse) * sens, -1f, 1f);
 
-            // Timers
             if (_coyoteTimer > 0f) _coyoteTimer -= Time.deltaTime;
             if (_jumpBufferTimer > 0f) _jumpBufferTimer -= Time.deltaTime;
 
-            // Visual rolling rotation (consistent with world velocity)
             UpdateVisualRoll();
-
-            // Distance tracking
             GameManager.Instance.UpdateDistance(transform.position.z);
 
-            // Fall death check
             if (transform.position.y < GameConstants.FallDeathY)
                 HandleHazardOrFall("You Fell Off!");
         }
@@ -116,28 +115,41 @@ namespace BallRunner.Player
             CheckGround();
 
             Vector3 vel = _rb.linearVelocity;
+            float speedMult = GameManager.Instance.SpeedBoostTimer > 0f ? 1.38f : 1f;
+            float targetForward = forwardSpeed * speedMult;
 
-            // Automatic forward rolling velocity (smooth acceleration up to target forwardSpeed)
-            vel.z = Mathf.MoveTowards(vel.z, forwardSpeed, 22f * Time.fixedDeltaTime);
+            vel.z = Mathf.MoveTowards(vel.z, targetForward, 22f * Time.fixedDeltaTime);
 
-            // Controlled left/right arcade movement
-            float targetX = _horizontalInput * lateralSpeed;
+            float airFactor = _isGrounded ? 1f : 0.85f;
+            float targetX = _horizontalInput * lateralSpeed * airFactor;
             vel.x = Mathf.MoveTowards(vel.x, targetX, lateralAcceleration * Time.fixedDeltaTime);
             vel.x = Mathf.Clamp(vel.x, -maxLateralSpeed, maxLateralSpeed);
 
-            // Extra gravity for crisp non-floaty arcade jumps
             if (!_isGrounded && vel.y < 1.5f)
                 vel.y -= extraGravity * Time.fixedDeltaTime;
 
-            // Jump buffer + coyote time execution
-            if (_jumpBufferTimer > 0f && _coyoteTimer > 0f)
+            // Grounded jump OR unlockable Double Jump
+            if (_jumpBufferTimer > 0f)
             {
-                vel.y = jumpForce;
-                _jumpBufferTimer = 0f;
-                _coyoteTimer = 0f;
-                _isGrounded = false;
-                AudioManager.Instance?.PlayJump();
-                visualFX?.PlayJumpEffect();
+                if (_coyoteTimer > 0f)
+                {
+                    vel.y = jumpForce;
+                    _jumpBufferTimer = 0f;
+                    _coyoteTimer = 0f;
+                    _isGrounded = false;
+                    SaveManager.IncrementJumps();
+                    AudioManager.Instance?.PlayJump();
+                    visualFX?.PlayJumpEffect();
+                }
+                else if (SaveManager.Data.doubleJumpUnlocked && !_usedDoubleJump)
+                {
+                    vel.y = jumpForce * 0.92f;
+                    _usedDoubleJump = true;
+                    _jumpBufferTimer = 0f;
+                    SaveManager.IncrementJumps();
+                    AudioManager.Instance?.PlayJump();
+                    visualFX?.PlayJumpEffect();
+                }
             }
 
             _rb.linearVelocity = vel;
@@ -153,6 +165,13 @@ namespace BallRunner.Player
                 if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) keyX += 1f;
                 if (kb.spaceKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame || kb.upArrowKey.wasPressedThisFrame)
                     RequestJump();
+                // Variable jump height: releasing early trims upward momentum
+                if ((kb.spaceKey.wasReleasedThisFrame || kb.wKey.wasReleasedThisFrame) && _rb.linearVelocity.y > 4.5f)
+                {
+                    var v = _rb.linearVelocity;
+                    v.y *= 0.65f;
+                    _rb.linearVelocity = v;
+                }
             }
             _horizontalInput = keyX;
         }
@@ -191,15 +210,8 @@ namespace BallRunner.Player
             }
         }
 
-        public void SetTouchMove(float value)
-        {
-            _touchMoveInput = Mathf.Clamp(value, -1f, 1f);
-        }
-
-        public void RequestJump()
-        {
-            _jumpBufferTimer = jumpBufferTime;
-        }
+        public void SetTouchMove(float value) => _touchMoveInput = Mathf.Clamp(value, -1f, 1f);
+        public void RequestJump() => _jumpBufferTimer = jumpBufferTime;
 
         public void ApplyLaunchPad(float upwardForce, float forwardBoost)
         {
@@ -209,6 +221,7 @@ namespace BallRunner.Player
             _rb.linearVelocity = v;
             _coyoteTimer = 0f;
             _isGrounded = false;
+            _usedDoubleJump = false;
             AudioManager.Instance?.PlayJump();
             visualFX?.PlayJumpEffect();
             RunnerCameraFollow.Instance?.TriggerShake(0.22f, 0.2f);
@@ -224,10 +237,13 @@ namespace BallRunner.Player
             if (_isGrounded)
             {
                 _coyoteTimer = coyoteTime;
+                _usedDoubleJump = false;
                 if (!_wasGrounded && _rb.linearVelocity.y < -2.2f)
                 {
                     AudioManager.Instance?.PlayLand();
                     visualFX?.PlayLandEffect();
+                    if (_rb.linearVelocity.y < -6.5f)
+                        GameManager.Instance?.AddBonusScore(15); // Perfect landing reward
                 }
             }
             _wasGrounded = _isGrounded;
@@ -247,8 +263,25 @@ namespace BallRunner.Player
         public void HandleHazardOrFall(string reason)
         {
             if (_isDead || _isFinished || GameManager.Instance == null) return;
+
+            // Shield protects against obstacles (not falling into abyss)
+            if (transform.position.y > GameConstants.FallDeathY + 1.5f)
+            {
+                if (_shieldInvulnTimer > 0f) return;
+                if (GameManager.Instance.TryConsumeShield())
+                {
+                    _shieldInvulnTimer = 1.4f;
+                    RunnerCameraFollow.Instance?.TriggerShake(0.30f, 0.25f);
+                    visualFX?.PlayCollectEffect(transform.position, Palette.GemCyan);
+                    return;
+                }
+            }
+
             RunnerCameraFollow.Instance?.TriggerShake(0.45f, 0.35f);
             visualFX?.PlayHitEffect();
+#if UNITY_ANDROID || UNITY_IOS
+            if (SaveManager.Data.vibrationEnabled) Handheld.Vibrate();
+#endif
 
             if (GameManager.Instance.TryRespawnAtCheckpoint(out Vector3 respawnPos))
             {

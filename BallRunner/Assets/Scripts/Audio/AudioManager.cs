@@ -28,6 +28,8 @@ namespace BallRunner.Audio
         public AudioClip sfxGameOver;
         public AudioClip sfxVictory;
         public AudioClip sfxButton;
+        public AudioClip sfxPowerUp;
+        public AudioClip sfxShieldBreak;
 
         private float _musicVolume = 0.65f;
         private float _sfxVolume = 0.85f;
@@ -91,6 +93,8 @@ namespace BallRunner.Audio
             if (sfxGameOver == null) sfxGameOver = CreateArpeggio("GameOver", new[] { 392f, 349.23f, 311.13f, 261.63f }, 0.14f, 0.35f);
             if (sfxVictory == null) sfxVictory = CreateArpeggio("Victory", new[] { 523.25f, 659.25f, 783.99f, 1046.5f }, 0.12f, 0.36f);
             if (sfxButton == null) sfxButton = CreateClick("Button", 0.045f, 0.24f);
+            if (sfxPowerUp == null) sfxPowerUp = CreateArpeggio("PowerUp", new[] { 587.33f, 783.99f, 987.77f, 1174.66f }, 0.07f, 0.35f);
+            if (sfxShieldBreak == null) sfxShieldBreak = CreateToneSweep("ShieldBreak", 420f, 110f, 0.22f, 0.42f, true);
         }
 
         public void StartMusic()
@@ -147,6 +151,16 @@ namespace BallRunner.Audio
         public void PlayGameOver() => PlayClip(sfxGameOver, 0f, 0.95f);
         public void PlayVictory() => PlayClip(sfxVictory, 0f, 1f);
         public void PlayButton() => PlayClip(sfxButton, 0.05f, 0.7f);
+        public void PlayPowerUp() => PlayClip(sfxPowerUp, 0.03f, 0.95f);
+        public void PlayShieldBreak() => PlayClip(sfxShieldBreak, 0.04f, 0.95f);
+
+        public void PlayCombo(int comboCount)
+        {
+            if (sfxCoin == null || sfxSource == null || _sfxVolume <= 0.001f) return;
+            float step = Mathf.Clamp(comboCount - 1, 0, 8) * 0.06f;
+            sfxSource.pitch = 1.0f + step;
+            sfxSource.PlayOneShot(sfxCoin, 0.92f);
+        }
 
         private static void ApplyFadeEnvelope(float[] samples, int sampleRate, float fadeSec = 0.005f)
         {

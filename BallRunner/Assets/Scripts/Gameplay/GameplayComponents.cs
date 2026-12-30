@@ -1,3 +1,4 @@
+using BallRunner.Core;
 using BallRunner.Player;
 using UnityEngine;
 
@@ -11,16 +12,15 @@ namespace BallRunner.Gameplay
         public float phaseOffset = 0f;
 
         private Vector3 _startPos;
+        private float _t;
 
-        private void Start()
-        {
-            _startPos = transform.position;
-        }
+        private void Start() => _startPos = transform.position;
 
         private void FixedUpdate()
         {
-            float offset = Mathf.Sin(Time.time * speed + phaseOffset) * amplitude;
-            transform.position = _startPos + moveAxis.normalized * offset;
+            float scale = GameManager.Instance != null ? GameManager.Instance.ObstacleTimeScale : 1f;
+            _t += Time.fixedDeltaTime * speed * scale;
+            transform.position = _startPos + moveAxis.normalized * (Mathf.Sin(_t + phaseOffset) * amplitude);
         }
     }
 
@@ -31,7 +31,8 @@ namespace BallRunner.Gameplay
 
         private void Update()
         {
-            transform.Rotate(spinAxis, degreesPerSecond * Time.deltaTime, Space.Self);
+            float scale = GameManager.Instance != null ? GameManager.Instance.ObstacleTimeScale : 1f;
+            transform.Rotate(spinAxis, degreesPerSecond * scale * Time.deltaTime, Space.Self);
         }
     }
 
@@ -42,16 +43,15 @@ namespace BallRunner.Gameplay
         public float phaseOffset = 0f;
 
         private Quaternion _baseRot;
+        private float _t;
 
-        private void Start()
-        {
-            _baseRot = transform.localRotation;
-        }
+        private void Start() => _baseRot = transform.localRotation;
 
         private void Update()
         {
-            float zAngle = Mathf.Sin(Time.time * swingSpeed + phaseOffset) * maxAngle;
-            transform.localRotation = _baseRot * Quaternion.Euler(0f, 0f, zAngle);
+            float scale = GameManager.Instance != null ? GameManager.Instance.ObstacleTimeScale : 1f;
+            _t += Time.deltaTime * swingSpeed * scale;
+            transform.localRotation = _baseRot * Quaternion.Euler(0f, 0f, Mathf.Sin(_t + phaseOffset) * maxAngle);
         }
     }
 
@@ -63,16 +63,45 @@ namespace BallRunner.Gameplay
         public float phaseOffset = 0f;
 
         private Vector3 _startPos;
+        private float _t;
 
-        private void Start()
-        {
-            _startPos = transform.position;
-        }
+        private void Start() => _startPos = transform.position;
 
         private void Update()
         {
-            float d = Mathf.Sin(Time.time * speed + phaseOffset) * distance;
-            transform.position = _startPos + axis.normalized * d;
+            float scale = GameManager.Instance != null ? GameManager.Instance.ObstacleTimeScale : 1f;
+            _t += Time.deltaTime * speed * scale;
+            transform.position = _startPos + axis.normalized * (Mathf.Sin(_t + phaseOffset) * distance);
+        }
+    }
+
+    public class FallingBlock : MonoBehaviour
+    {
+        public float triggerDistance = 7.5f;
+        public float fallSpeed = 12f;
+        private bool _triggered;
+        private float _delay = 0.45f;
+        private BallController _player;
+
+        private void Start() => _player = FindAnyObjectByType<BallController>();
+
+        private void Update()
+        {
+            if (_player == null) return;
+            if (!_triggered && Vector3.Distance(transform.position, _player.transform.position) < triggerDistance)
+                _triggered = true;
+            if (_triggered)
+            {
+                if (_delay > 0f)
+                {
+                    _delay -= Time.deltaTime;
+                    transform.position += Vector3.right * (Mathf.Sin(Time.time * 45f) * 0.03f);
+                }
+                else
+                {
+                    transform.position += Vector3.down * (fallSpeed * Time.deltaTime);
+                }
+            }
         }
     }
 

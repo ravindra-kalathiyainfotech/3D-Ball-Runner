@@ -55,6 +55,8 @@ namespace BallRunner.Levels
         public bool hasDiamond;
         public bool hasCrown;
         public bool hasStar;
+        public bool hasPowerUp;
+        public PowerUpType powerUpType;
         public float movingAmp;
         public float movingSpeed;
     }

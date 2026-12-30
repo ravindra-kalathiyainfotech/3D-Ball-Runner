@@ -18,6 +18,7 @@ namespace BallRunner.Core
         public const string SaveKey = "BallRunner_SaveData_v1";
         public const float BallRadius = 0.5f;
         public const float FallDeathY = -8.5f;
+        public const int DoubleJumpUnlockCostCoins = 120;
     }
 
     public enum GameState
@@ -42,5 +43,15 @@ namespace BallRunner.Core
         Diamond = 2,
         Crown = 3,
         Star = 4
+    }
+
+    public enum PowerUpType
+    {
+        Magnet = 0,
+        Shield = 1,
+        SpeedBoost = 2,
+        DoubleCoins = 3,
+        SlowMotion = 4,
+        ExtraLife = 5
     }
 }

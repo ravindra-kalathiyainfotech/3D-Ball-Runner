@@ -36,12 +36,12 @@ namespace BallRunner.Levels
                 fogTint = Palette.LevelThemes[0].FogColor
             };
 
-            lvl.segments.Add(Seg(SegmentType.Circle, 7f, coinLine: true));
+            lvl.segments.Add(Seg(SegmentType.Circle, 7f, coinLine: true, powerUp: true, puType: PowerUpType.Magnet));
             lvl.segments.Add(Seg(SegmentType.CurveRight, 9f, curveDeltaX: 2.8f, coinLine: true));
             lvl.segments.Add(Seg(SegmentType.Hex, 5.5f, obstacle: ObstacleType.Barrier, obsX: -0.9f, coinLine: true, coinX: 1.0f));
             lvl.segments.Add(Seg(SegmentType.CurveLeft, 9f, curveDeltaX: -2.8f, coinLine: true, gem: true));
             lvl.segments.Add(Seg(SegmentType.Gap, 2.6f));
-            lvl.segments.Add(Seg(SegmentType.Circle, 7f, coinLine: true));
+            lvl.segments.Add(Seg(SegmentType.Circle, 7f, coinLine: true, powerUp: true, puType: PowerUpType.Shield));
             lvl.segments.Add(Seg(SegmentType.Checkpoint, 6f));
             lvl.segments.Add(Seg(SegmentType.BranchSplit, 11f, gem: true, star: true));
             lvl.segments.Add(Seg(SegmentType.Ramp, 8f, heightDelta: 1.7f, coinLine: true));
@@ -66,7 +66,7 @@ namespace BallRunner.Levels
                 fogTint = Palette.LevelThemes[1].FogColor
             };
 
-            lvl.segments.Add(Seg(SegmentType.Circle, 7f, coinLine: true));
+            lvl.segments.Add(Seg(SegmentType.Circle, 7f, coinLine: true, powerUp: true, puType: PowerUpType.DoubleCoins));
             lvl.segments.Add(Seg(SegmentType.Hex, 5.5f, offsetX: -1.3f, coinLine: true));
             lvl.segments.Add(Seg(SegmentType.Gap, 2.3f));
             lvl.segments.Add(Seg(SegmentType.Hex, 5.5f, offsetX: 1.3f, gem: true));
@@ -99,7 +99,7 @@ namespace BallRunner.Levels
                 fogTint = Palette.LevelThemes[2].FogColor
             };
 
-            lvl.segments.Add(Seg(SegmentType.Circle, 7f, coinLine: true));
+            lvl.segments.Add(Seg(SegmentType.Circle, 7f, coinLine: true, powerUp: true, puType: PowerUpType.SlowMotion));
             lvl.segments.Add(Seg(SegmentType.Straight, 10f, obstacle: ObstacleType.RingGate, movSpeed: 95f, coinLine: true));
             lvl.segments.Add(Seg(SegmentType.CurveRight, 9f, curveDeltaX: 3.0f, obstacle: ObstacleType.RotatingBar, movSpeed: 95f, gem: true));
             lvl.segments.Add(Seg(SegmentType.JumpPad, 6f));
@@ -130,7 +130,7 @@ namespace BallRunner.Levels
                 fogTint = Palette.LevelThemes[3].FogColor
             };
 
-            lvl.segments.Add(Seg(SegmentType.Circle, 7f, coinLine: true));
+            lvl.segments.Add(Seg(SegmentType.Circle, 7f, coinLine: true, powerUp: true, puType: PowerUpType.ExtraLife));
             lvl.segments.Add(Seg(SegmentType.Hex, 5.5f, coinLine: true));
             lvl.segments.Add(Seg(SegmentType.Gap, 2.8f));
             lvl.segments.Add(Seg(SegmentType.Hex, 5.5f, offsetX: -1.8f, gem: true));
@@ -166,7 +166,7 @@ namespace BallRunner.Levels
                 fogTint = Palette.LevelThemes[4].FogColor
             };
 
-            lvl.segments.Add(Seg(SegmentType.Circle, 7f, coinLine: true));
+            lvl.segments.Add(Seg(SegmentType.Circle, 7f, coinLine: true, powerUp: true, puType: PowerUpType.SpeedBoost));
             lvl.segments.Add(Seg(SegmentType.CurveLeft, 9f, curveDeltaX: -2.8f, obstacle: ObstacleType.EnergyBarrier, obsX: 0f, coinLine: true, gem: true));
             lvl.segments.Add(Seg(SegmentType.Straight, 10f, obstacle: ObstacleType.RingGate, movSpeed: 120f, coinLine: true));
             lvl.segments.Add(Seg(SegmentType.Gap, 3.2f));
@@ -205,6 +205,8 @@ namespace BallRunner.Levels
             bool diamond = false,
             bool crown = false,
             bool star = false,
+            bool powerUp = false,
+            PowerUpType puType = PowerUpType.Magnet,
             float movAmp = 2.0f,
             float movSpeed = 1.8f)
         {
@@ -224,6 +226,8 @@ namespace BallRunner.Levels
                 hasDiamond = diamond,
                 hasCrown = crown,
                 hasStar = star,
+                hasPowerUp = powerUp,
+                powerUpType = puType,
                 movingAmp = movAmp,
                 movingSpeed = movSpeed
             };

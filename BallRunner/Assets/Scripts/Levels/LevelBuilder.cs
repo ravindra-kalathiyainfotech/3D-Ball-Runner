@@ -45,6 +45,14 @@ namespace BallRunner.Levels
         public GameObject collectibleCrown;
         public GameObject collectibleStar;
 
+        [Header("PowerUp Prefabs")]
+        public GameObject powerUpMagnet;
+        public GameObject powerUpShield;
+        public GameObject powerUpSpeedBoost;
+        public GameObject powerUpDoubleCoins;
+        public GameObject powerUpSlowMotion;
+        public GameObject powerUpExtraLife;
+
         [Header("Environment Prefabs")]
         public GameObject envFloatingIsland;
         public GameObject envIslandLarge;
@@ -249,6 +257,21 @@ namespace BallRunner.Levels
                     Instantiate(collectibleCrown, new Vector3(segX, specY + 0.25f, specZ), Quaternion.identity, levelContainer);
                 if (s.hasStar && collectibleStar != null)
                     Instantiate(collectibleStar, new Vector3(segX, specY + 0.4f, specZ), Quaternion.identity, levelContainer);
+                if (s.hasPowerUp && !isMenuBackdrop)
+                {
+                    GameObject puPrefab = s.powerUpType switch
+                    {
+                        PowerUpType.Magnet => powerUpMagnet,
+                        PowerUpType.Shield => powerUpShield,
+                        PowerUpType.SpeedBoost => powerUpSpeedBoost,
+                        PowerUpType.DoubleCoins => powerUpDoubleCoins,
+                        PowerUpType.SlowMotion => powerUpSlowMotion,
+                        PowerUpType.ExtraLife => powerUpExtraLife,
+                        _ => powerUpMagnet
+                    };
+                    if (puPrefab != null)
+                        Instantiate(puPrefab, new Vector3(segX, specY + 0.1f, specZ + 1.2f), Quaternion.identity, levelContainer);
+                }
 
                 SpawnScenery(centerZ, cursorY, i, theme, levelNumber, segX);
 

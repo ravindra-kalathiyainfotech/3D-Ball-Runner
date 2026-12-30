@@ -85,17 +85,22 @@ namespace BallRunner.Core
             public float Metallic;
             public float Smoothness;
             public int CostCoins;
+            public int CostGems;
         }
 
-        // Skin 0: Aero Cyan armored metal ball inspired directly by Reference Image 1!
+        // 10 Distinct Ball Skins (Coin & Gem unlockable)
         public static readonly BallSkinDef[] BallSkins =
         {
-            new BallSkinDef { Name = "Aero",   Primary = Hex("#C6D4E6"), Secondary = Hex("#24344D"), Emission = Hex("#14E5FF"), Metallic = 0.78f, Smoothness = 0.84f, CostCoins = 0 },
-            new BallSkinDef { Name = "Red",    Primary = Hex("#F0374A"), Secondary = Hex("#2B1A26"), Emission = Hex("#FFCE3B"), Metallic = 0.55f, Smoothness = 0.82f, CostCoins = 30 },
-            new BallSkinDef { Name = "Blue",   Primary = Hex("#1D8CFF"), Secondary = Hex("#122B5C"), Emission = Hex("#38F4FF"), Metallic = 0.62f, Smoothness = 0.84f, CostCoins = 60 },
-            new BallSkinDef { Name = "Yellow", Primary = Hex("#FFC928"), Secondary = Hex("#52320A"), Emission = Hex("#FFF07C"), Metallic = 0.65f, Smoothness = 0.85f, CostCoins = 100 },
-            new BallSkinDef { Name = "Green",  Primary = Hex("#2DD46F"), Secondary = Hex("#123828"), Emission = Hex("#4CFF8C"), Metallic = 0.58f, Smoothness = 0.82f, CostCoins = 150 },
-            new BallSkinDef { Name = "Cyber",  Primary = Hex("#1E2638"), Secondary = Hex("#FFD426"), Emission = Hex("#39FF74"), Metallic = 0.72f, Smoothness = 0.86f, CostCoins = 220 },
+            new BallSkinDef { Name = "Classic",   Primary = Hex("#C6D4E6"), Secondary = Hex("#24344D"), Emission = Hex("#14E5FF"), Metallic = 0.78f, Smoothness = 0.84f, CostCoins = 0,   CostGems = 0 },
+            new BallSkinDef { Name = "Crystal",   Primary = Hex("#9AF2FF"), Secondary = Hex("#2A6F9E"), Emission = Hex("#1CEBFF"), Metallic = 0.25f, Smoothness = 0.96f, CostCoins = 40,  CostGems = 0 },
+            new BallSkinDef { Name = "Metallic",  Primary = Hex("#DCE3EC"), Secondary = Hex("#4B5563"), Emission = Hex("#93C5FD"), Metallic = 0.95f, Smoothness = 0.90f, CostCoins = 75,  CostGems = 0 },
+            new BallSkinDef { Name = "Energy",    Primary = Hex("#1D4ED8"), Secondary = Hex("#0F172A"), Emission = Hex("#38F4FF"), Metallic = 0.55f, Smoothness = 0.86f, CostCoins = 110, CostGems = 0 },
+            new BallSkinDef { Name = "Fire",      Primary = Hex("#FF3B30"), Secondary = Hex("#52140E"), Emission = Hex("#FF9F1C"), Metallic = 0.48f, Smoothness = 0.80f, CostCoins = 150, CostGems = 0 },
+            new BallSkinDef { Name = "Ice",       Primary = Hex("#E0FAFF"), Secondary = Hex("#3B82F6"), Emission = Hex("#7DF9FF"), Metallic = 0.35f, Smoothness = 0.94f, CostCoins = 190, CostGems = 0 },
+            new BallSkinDef { Name = "Nature",    Primary = Hex("#2ED573"), Secondary = Hex("#1B4332"), Emission = Hex("#7BED9F"), Metallic = 0.20f, Smoothness = 0.72f, CostCoins = 0,   CostGems = 3 },
+            new BallSkinDef { Name = "Galaxy",    Primary = Hex("#6D28D9"), Secondary = Hex("#1E1B4B"), Emission = Hex("#F472B6"), Metallic = 0.60f, Smoothness = 0.88f, CostCoins = 0,   CostGems = 5 },
+            new BallSkinDef { Name = "Robotic",   Primary = Hex("#475569"), Secondary = Hex("#F59E0B"), Emission = Hex("#39FF74"), Metallic = 0.88f, Smoothness = 0.82f, CostCoins = 0,   CostGems = 7 },
+            new BallSkinDef { Name = "Legendary", Primary = Hex("#FFD426"), Secondary = Hex("#7C2D12"), Emission = Hex("#FFF3A1"), Metallic = 0.86f, Smoothness = 0.92f, CostCoins = 0,   CostGems = 10 },
         };
 
         public struct BallAnimDef

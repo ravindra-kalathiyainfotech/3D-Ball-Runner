@@ -16,6 +16,8 @@ namespace BallRunner.UI
         public Text scoreText;
         public Text levelText;
         public Text livesText;
+        public Text comboText;
+        public Text powerUpText;
         public Image progressFill;
         public Button pauseButton;
 
@@ -90,6 +92,26 @@ namespace BallRunner.UI
             if (levelText != null) levelText.text = $"LVL {gm.CurrentLevel}";
             if (livesText != null) livesText.text = $"HP {Mathf.Max(0, gm.Lives)}";
             if (progressFill != null) progressFill.fillAmount = gm.ProgressNormalized;
+
+            if (comboText != null)
+            {
+                bool showCombo = gm.ComboCount >= 2;
+                comboText.gameObject.SetActive(showCombo);
+                if (showCombo)
+                    comboText.text = $"x{gm.ComboMultiplier} COMBO ({gm.ComboCount})";
+            }
+
+            if (powerUpText != null)
+            {
+                var sb = new System.Text.StringBuilder();
+                if (gm.MagnetTimer > 0f) sb.Append($"MAGNET {Mathf.CeilToInt(gm.MagnetTimer)}s  ");
+                if (gm.ShieldTimer > 0f) sb.Append($"SHIELD {Mathf.CeilToInt(gm.ShieldTimer)}s  ");
+                if (gm.SpeedBoostTimer > 0f) sb.Append($"BOOST {Mathf.CeilToInt(gm.SpeedBoostTimer)}s  ");
+                if (gm.DoubleCoinsTimer > 0f) sb.Append($"2X COINS {Mathf.CeilToInt(gm.DoubleCoinsTimer)}s  ");
+                if (gm.SlowMotionTimer > 0f) sb.Append($"SLOW-MO {Mathf.CeilToInt(gm.SlowMotionTimer)}s  ");
+                powerUpText.text = sb.ToString().Trim();
+                powerUpText.gameObject.SetActive(sb.Length > 0);
+            }
         }
     }
 

@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7743413215485405791}
   - component: {fileID: 7706827837656990996}
-  - component: {fileID: 4255429374680424669}
+  - component: {fileID: 4934069797084883260}
   m_Layer: 0
   m_Name: Platform_JumpPad
   m_TagString: Untagged
@@ -57,7 +57,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 3.8, y: 0.7, z: 5.2}
   m_Center: {x: 0, y: 0.35, z: 0}
---- !u!114 &4255429374680424669
+--- !u!114 &4934069797084883260
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

@@ -1232,6 +1232,14 @@ namespace BallRunner.EditorTools
             BuildCollectiblePrefab("Collectible_Crown", "Mat_RewardAmber", CollectibleType.Crown);
             BuildCollectiblePrefab("Collectible_Star", "Mat_CoinGold", CollectibleType.Star);
 
+            // 6 Power-Up Pickups
+            BuildPowerUpPrefab("PowerUp_Magnet", "Collectible_Star", "Mat_CoinGold", PowerUpType.Magnet);
+            BuildPowerUpPrefab("PowerUp_Shield", "Env_PortalRing", "Mat_NeonCyan", PowerUpType.Shield);
+            BuildPowerUpPrefab("PowerUp_SpeedBoost", "Collectible_Gem", "Mat_PortalEmerald", PowerUpType.SpeedBoost);
+            BuildPowerUpPrefab("PowerUp_DoubleCoins", "Collectible_Coin", "Mat_RewardAmber", PowerUpType.DoubleCoins);
+            BuildPowerUpPrefab("PowerUp_SlowMotion", "Collectible_Diamond", "Mat_CrystalPurple", PowerUpType.SlowMotion);
+            BuildPowerUpPrefab("PowerUp_ExtraLife", "Collectible_Crown", "Mat_EnergyCrimson", PowerUpType.ExtraLife);
+
             // Multi-part Obstacles
             BuildObstaclePair("Obstacle_Barrier", "Mat_StripesRed", "Obstacle_BarrierFrame", "Mat_SteelDark", "Hit a Barrier!");
             BuildObstaclePair("Obstacle_Spikes", "Mat_SpikesRed", "Obstacle_SpikesBase", "Mat_SteelDark", "Hit Spikes!");
@@ -1378,6 +1386,19 @@ namespace BallRunner.EditorTools
             var col = root.AddComponent<SphereCollider>(); col.isTrigger = true; col.radius = 0.66f;
             var item = root.AddComponent<CollectibleItem>(); item.type = type;
             PrefabUtility.SaveAsPrefabAsset(root, $"{PrefabsDir}/Collectibles/{objName}.prefab");
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+
+        private static void BuildPowerUpPrefab(string prefabName, string meshObj, string matName, PowerUpType type)
+        {
+            var root = new GameObject(prefabName);
+            var core = InstantiateObj(meshObj, matName, root.transform);
+            core.transform.localScale = meshObj.Contains("Ring") ? Vector3.one * 0.22f : Vector3.one * 1.15f;
+            var halo = InstantiateObj("Ball_GlowRings", "Mat_BallGlow", root.transform);
+            halo.transform.localScale = Vector3.one * 1.35f;
+            var col = root.AddComponent<SphereCollider>(); col.isTrigger = true; col.radius = 0.78f;
+            var pu = root.AddComponent<PowerUpItem>(); pu.type = type;
+            PrefabUtility.SaveAsPrefabAsset(root, $"{PrefabsDir}/Collectibles/{prefabName}.prefab");
             UnityEngine.Object.DestroyImmediate(root);
         }
 

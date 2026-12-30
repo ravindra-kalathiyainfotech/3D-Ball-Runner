@@ -231,6 +231,13 @@ namespace BallRunner.EditorTools
             lb.collectibleCrown = LoadPrefab("Collectibles/Collectible_Crown");
             lb.collectibleStar = LoadPrefab("Collectibles/Collectible_Star");
 
+            lb.powerUpMagnet = LoadPrefab("Collectibles/PowerUp_Magnet");
+            lb.powerUpShield = LoadPrefab("Collectibles/PowerUp_Shield");
+            lb.powerUpSpeedBoost = LoadPrefab("Collectibles/PowerUp_SpeedBoost");
+            lb.powerUpDoubleCoins = LoadPrefab("Collectibles/PowerUp_DoubleCoins");
+            lb.powerUpSlowMotion = LoadPrefab("Collectibles/PowerUp_SlowMotion");
+            lb.powerUpExtraLife = LoadPrefab("Collectibles/PowerUp_ExtraLife");
+
             lb.envFloatingIsland = LoadPrefab("Environment/Env_FloatingIsland");
             lb.envIslandLarge = LoadPrefab("Environment/Env_IslandLarge");
             lb.envTreePalm = LoadPrefab("Environment/Env_TreePalm");
@@ -351,48 +358,53 @@ namespace BallRunner.EditorTools
             sub.rectTransform.anchoredPosition = new Vector2(0, -198);
 
             // Bottom Action Dock (keeps center 3D ball 100% clear!)
-            ui.playButton = UITheme.CreateArcadeButton(canvas.transform, "PlayBtn", "PLAY NOW", Palette.UiAccentGreen, Palette.UiAccentGreenDark, new Vector2(460, 112), 46);
+            ui.playButton = UITheme.CreateArcadeButton(canvas.transform, "PlayBtn", "PLAY NOW", Palette.UiAccentGreen, Palette.UiAccentGreenDark, new Vector2(460, 108), 44);
             var playRt = ui.playButton.GetComponent<RectTransform>();
             playRt.anchorMin = new Vector2(0.5f, 0f); playRt.anchorMax = new Vector2(0.5f, 0f);
-            playRt.anchoredPosition = new Vector2(0, 215);
+            playRt.anchoredPosition = new Vector2(0, 210);
 
-            ui.levelsButton = UITheme.CreateArcadeButton(canvas.transform, "LevelsBtn", "LEVELS", Palette.UiAccentBlue, Palette.UiAccentBlueDark, new Vector2(240, 84), 28);
+            ui.levelsButton = UITheme.CreateArcadeButton(canvas.transform, "LevelsBtn", "LEVELS", Palette.UiAccentBlue, Palette.UiAccentBlueDark, new Vector2(195, 80), 24);
             var lvlRt = ui.levelsButton.GetComponent<RectTransform>();
             lvlRt.anchorMin = new Vector2(0.5f, 0f); lvlRt.anchorMax = new Vector2(0.5f, 0f);
-            lvlRt.anchoredPosition = new Vector2(-265, 95);
+            lvlRt.anchoredPosition = new Vector2(-315, 92);
 
-            ui.skinsButton = UITheme.CreateArcadeButton(canvas.transform, "SkinsBtn", "SKINS", Palette.UiAccentPurple, Palette.UiAccentPurpleDark, new Vector2(240, 84), 28);
+            ui.skinsButton = UITheme.CreateArcadeButton(canvas.transform, "SkinsBtn", "SHOP", Palette.UiAccentPurple, Palette.UiAccentPurpleDark, new Vector2(195, 80), 24);
             var skRt = ui.skinsButton.GetComponent<RectTransform>();
             skRt.anchorMin = new Vector2(0.5f, 0f); skRt.anchorMax = new Vector2(0.5f, 0f);
-            skRt.anchoredPosition = new Vector2(0, 95);
+            skRt.anchoredPosition = new Vector2(-105, 92);
 
-            ui.settingsButton = UITheme.CreateArcadeButton(canvas.transform, "SettingsBtn", "SETTINGS", Palette.UiAccentGold, Palette.UiAccentGoldDark, new Vector2(240, 84), 26);
+            ui.missionsButton = UITheme.CreateArcadeButton(canvas.transform, "MissionsBtn", "MISSIONS", Palette.UiAccentRed, Palette.UiAccentRedDark, new Vector2(195, 80), 22);
+            var mRt = ui.missionsButton.GetComponent<RectTransform>();
+            mRt.anchorMin = new Vector2(0.5f, 0f); mRt.anchorMax = new Vector2(0.5f, 0f);
+            mRt.anchoredPosition = new Vector2(105, 92);
+
+            ui.settingsButton = UITheme.CreateArcadeButton(canvas.transform, "SettingsBtn", "SETTINGS", Palette.UiAccentGold, Palette.UiAccentGoldDark, new Vector2(195, 80), 22);
             var stRt = ui.settingsButton.GetComponent<RectTransform>();
             stRt.anchorMin = new Vector2(0.5f, 0f); stRt.anchorMax = new Vector2(0.5f, 0f);
-            stRt.anchoredPosition = new Vector2(265, 95);
+            stRt.anchoredPosition = new Vector2(315, 92);
 
-            // Ball & Animation Shop Modal (Coin Unlockable Skins + Roll Animations)
+            // Ball & Animation Shop Modal (10 Skins + 4 Animations + Double Jump Ability)
             var skinScrim = UITheme.CreatePanel(canvas.transform, "SkinModal", Palette.UiScrim, Vector2.zero);
             UITheme.Stretch(skinScrim);
-            var skinCard = UITheme.CreateGameDialog(skinScrim, "Card", "BALL SHOP", Palette.UiAccentPurple, new Vector2(820, 920), out var closeSkinX, true);
-            ui.shopCoinsText = UITheme.CreateText(skinCard, "ShopCoins", "COINS: 0", 30, Palette.CoinGold);
-            ui.shopCoinsText.rectTransform.anchoredPosition = new Vector2(0, 325);
-            ui.skinNameText = UITheme.CreateText(skinCard, "Selected", "Aero Ball  •  Classic Roll", 26, Palette.GemCyan);
-            ui.skinNameText.rectTransform.anchoredPosition = new Vector2(0, 275);
+            var skinCard = UITheme.CreateGameDialog(skinScrim, "Card", "BALL SHOP", Palette.UiAccentPurple, new Vector2(880, 1020), out var closeSkinX, true);
+            ui.shopCoinsText = UITheme.CreateText(skinCard, "ShopCoins", "COINS: 0   •   GEMS: 0", 28, Palette.CoinGold);
+            ui.shopCoinsText.rectTransform.anchoredPosition = new Vector2(0, 380);
+            ui.skinNameText = UITheme.CreateText(skinCard, "Selected", "Classic Ball  •  Classic Roll", 24, Palette.GemCyan);
+            ui.skinNameText.rectTransform.anchoredPosition = new Vector2(0, 338);
 
-            UITheme.CreateText(skinCard, "SkinHdr", "BALL SKINS", 24, Palette.UiTextMuted).rectTransform.anchoredPosition = new Vector2(0, 222);
+            UITheme.CreateText(skinCard, "SkinHdr", "10 BALL SKINS (COINS & GEMS)", 22, Palette.UiTextMuted).rectTransform.anchoredPosition = new Vector2(0, 292);
             ui.skinButtons = new Button[Palette.BallSkins.Length];
             for (int i = 0; i < Palette.BallSkins.Length; i++)
             {
-                int col = i % 3;
-                int row = i / 3;
+                int col = i % 2;
+                int row = i / 2;
                 var skin = Palette.BallSkins[i];
-                var btn = UITheme.CreateArcadeButton(skinCard, $"Skin_{skin.Name}", skin.Name.ToUpper(), skin.Primary, Color.Lerp(skin.Primary, Color.black, 0.45f), new Vector2(224, 114), 22);
-                btn.GetComponent<RectTransform>().anchoredPosition = new Vector2((col - 1) * 240, 145 - row * 128);
+                var btn = UITheme.CreateArcadeButton(skinCard, $"Skin_{skin.Name}", skin.Name.ToUpper(), skin.Primary, Color.Lerp(skin.Primary, Color.black, 0.45f), new Vector2(360, 70), 18);
+                btn.GetComponent<RectTransform>().anchoredPosition = new Vector2(col == 0 ? -192 : 192, 232 - row * 78);
                 ui.skinButtons[i] = btn;
             }
 
-            UITheme.CreateText(skinCard, "AnimHdr", "ROLL ANIMATIONS", 24, Palette.UiTextMuted).rectTransform.anchoredPosition = new Vector2(0, -58);
+            UITheme.CreateText(skinCard, "AnimHdr", "ROLL ANIMATIONS & ABILITIES", 22, Palette.UiTextMuted).rectTransform.anchoredPosition = new Vector2(0, -148);
             ui.animButtons = new Button[Palette.BallAnims.Length];
             Color[] animColors = { Palette.UiAccentBlue, Palette.UiAccentPurple, Palette.UiAccentGold, Palette.UiAccentGreen };
             for (int i = 0; i < Palette.BallAnims.Length; i++)
@@ -401,53 +413,102 @@ namespace BallRunner.EditorTools
                 int row = i / 2;
                 var anim = Palette.BallAnims[i];
                 Color ac = animColors[i % animColors.Length];
-                var btn = UITheme.CreateArcadeButton(skinCard, $"Anim_{anim.Name}", anim.Name.ToUpper(), ac, Color.Lerp(ac, Color.black, 0.42f), new Vector2(335, 92), 22);
-                btn.GetComponent<RectTransform>().anchoredPosition = new Vector2(col == 0 ? -180 : 180, -125 - row * 106);
+                var btn = UITheme.CreateArcadeButton(skinCard, $"Anim_{anim.Name}", anim.Name.ToUpper(), ac, Color.Lerp(ac, Color.black, 0.42f), new Vector2(360, 68), 18);
+                btn.GetComponent<RectTransform>().anchoredPosition = new Vector2(col == 0 ? -192 : 192, -200 - row * 76);
                 ui.animButtons[i] = btn;
             }
 
-            ui.closeSkinsButton = UITheme.CreateArcadeButton(skinCard, "CloseSkins", "DONE", Palette.UiAccentGreen, Palette.UiAccentGreenDark, new Vector2(320, 88), 32);
-            ui.closeSkinsButton.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -355);
+            ui.doubleJumpButton = UITheme.CreateArcadeButton(skinCard, "DoubleJumpBtn", "DOUBLE JUMP (120 COINS)", Palette.UiAccentRed, Palette.UiAccentRedDark, new Vector2(480, 68), 20);
+            ui.doubleJumpButton.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -356);
+
+            ui.closeSkinsButton = UITheme.CreateArcadeButton(skinCard, "CloseSkins", "DONE", Palette.UiAccentGreen, Palette.UiAccentGreenDark, new Vector2(280, 72), 28);
+            ui.closeSkinsButton.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -438);
             closeSkinX?.onClick.AddListener(() => skinScrim.gameObject.SetActive(false));
             skinScrim.gameObject.SetActive(false);
             ui.skinModal = skinScrim.gameObject;
 
-            // Settings Modal (Commercial Game Dialog with Inset Cards)
+            // Missions, Achievements & Daily Challenge Modal
+            var misScrim = UITheme.CreatePanel(canvas.transform, "MissionsModal", Palette.UiScrim, Vector2.zero);
+            UITheme.Stretch(misScrim);
+            var misCard = UITheme.CreateGameDialog(misScrim, "Card", "MISSIONS & REWARDS", Palette.UiAccentRed, new Vector2(860, 1020), out var closeMisX, true);
+
+            ui.dailyChallengeButton = UITheme.CreateArcadeButton(misCard, "DailyBtn", "DAILY CHALLENGE", Palette.UiAccentGold, Palette.UiAccentGoldDark, new Vector2(740, 74), 22);
+            ui.dailyChallengeButton.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 355);
+
+            UITheme.CreateText(misCard, "MisHdr", "MISSIONS", 22, Palette.CoinGold).rectTransform.anchoredPosition = new Vector2(0, 290);
+            ui.missionButtons = new Button[BallRunner.SaveSystem.ProgressionManager.Missions.Length];
+            for (int i = 0; i < ui.missionButtons.Length; i++)
+            {
+                var btn = UITheme.CreateArcadeButton(misCard, $"Mis_{i}", "", Palette.UiAccentBlue, Palette.UiAccentBlueDark, new Vector2(740, 60), 19);
+                btn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 232 - i * 68);
+                ui.missionButtons[i] = btn;
+            }
+
+            UITheme.CreateText(misCard, "AchHdr", "ACHIEVEMENTS", 22, Palette.GemCyan).rectTransform.anchoredPosition = new Vector2(0, -108);
+            ui.achievementButtons = new Button[BallRunner.SaveSystem.ProgressionManager.Achievements.Length];
+            for (int i = 0; i < ui.achievementButtons.Length; i++)
+            {
+                int col = i % 2;
+                int row = i / 2;
+                var btn = UITheme.CreateArcadeButton(misCard, $"Ach_{i}", "", Palette.UiPanelLight, Palette.UiPanelDark, new Vector2(360, 58), 15);
+                btn.GetComponent<RectTransform>().anchoredPosition = new Vector2(col == 0 ? -190 : 190, -162 - row * 64);
+                ui.achievementButtons[i] = btn;
+            }
+
+            ui.closeMissionsButton = UITheme.CreateArcadeButton(misCard, "CloseMis", "CLOSE", Palette.UiAccentGreen, Palette.UiAccentGreenDark, new Vector2(280, 72), 28);
+            ui.closeMissionsButton.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -438);
+            closeMisX?.onClick.AddListener(() => misScrim.gameObject.SetActive(false));
+            misScrim.gameObject.SetActive(false);
+            ui.missionsModal = misScrim.gameObject;
+
+            // Settings Modal (Music, SFX, Sensitivity, Vibration, Touch Mode, 4 Quality Tiers)
             var setScrim = UITheme.CreatePanel(canvas.transform, "SettingsModal", Palette.UiScrim, Vector2.zero);
             UITheme.Stretch(setScrim);
-            var setCard = UITheme.CreateGameDialog(setScrim, "Card", "SETTINGS", Palette.UiAccentBlue, new Vector2(780, 820), out var closeSetX, true);
+            var setCard = UITheme.CreateGameDialog(setScrim, "Card", "SETTINGS", Palette.UiAccentBlue, new Vector2(820, 960), out var closeSetX, true);
 
-            var rMus = UITheme.CreatePanel(setCard, "RowMusic", new Color(0.05f, 0.11f, 0.28f, 0.55f), new Vector2(660, 92), true);
-            rMus.anchoredPosition = new Vector2(0, 225);
-            UITheme.CreateText(rMus, "MusicLbl", "MUSIC", 28, Palette.UiTextLight).rectTransform.anchoredPosition = new Vector2(-210, 0);
-            ui.musicSlider = CreateStyledSlider(rMus, "MusicSlider", new Vector2(90, 0), 340);
+            var rMus = UITheme.CreatePanel(setCard, "RowMusic", new Color(0.05f, 0.11f, 0.28f, 0.55f), new Vector2(700, 78), true);
+            rMus.anchoredPosition = new Vector2(0, 310);
+            UITheme.CreateText(rMus, "MusicLbl", "MUSIC", 26, Palette.UiTextLight).rectTransform.anchoredPosition = new Vector2(-220, 0);
+            ui.musicSlider = CreateStyledSlider(rMus, "MusicSlider", new Vector2(95, 0), 360);
 
-            var rSfx = UITheme.CreatePanel(setCard, "RowSfx", new Color(0.05f, 0.11f, 0.28f, 0.55f), new Vector2(660, 92), true);
-            rSfx.anchoredPosition = new Vector2(0, 115);
-            UITheme.CreateText(rSfx, "SfxLbl", "SOUND FX", 28, Palette.UiTextLight).rectTransform.anchoredPosition = new Vector2(-200, 0);
-            ui.sfxSlider = CreateStyledSlider(rSfx, "SfxSlider", new Vector2(90, 0), 340);
+            var rSfx = UITheme.CreatePanel(setCard, "RowSfx", new Color(0.05f, 0.11f, 0.28f, 0.55f), new Vector2(700, 78), true);
+            rSfx.anchoredPosition = new Vector2(0, 215);
+            UITheme.CreateText(rSfx, "SfxLbl", "SOUND FX", 26, Palette.UiTextLight).rectTransform.anchoredPosition = new Vector2(-210, 0);
+            ui.sfxSlider = CreateStyledSlider(rSfx, "SfxSlider", new Vector2(95, 0), 360);
 
-            var rCtrl = UITheme.CreatePanel(setCard, "RowCtrl", new Color(0.05f, 0.11f, 0.28f, 0.55f), new Vector2(660, 152));
-            rCtrl.anchoredPosition = new Vector2(0, -25);
-            ui.controlStatusText = UITheme.CreateText(rCtrl, "CtrlStat", "Touch Mode: Buttons", 26, Palette.GemCyan);
-            ui.controlStatusText.rectTransform.anchoredPosition = new Vector2(0, 42);
-            ui.controlButtonsToggle = UITheme.CreateArcadeButton(rCtrl, "BtnMode", "BUTTONS", Palette.UiAccentBlue, Palette.UiAccentBlueDark, new Vector2(250, 74), 26);
-            ui.controlButtonsToggle.GetComponent<RectTransform>().anchoredPosition = new Vector2(-145, -24);
-            ui.controlSwipeToggle = UITheme.CreateArcadeButton(rCtrl, "SwipeMode", "SWIPE", Palette.UiAccentPurple, Palette.UiAccentPurpleDark, new Vector2(250, 74), 26);
-            ui.controlSwipeToggle.GetComponent<RectTransform>().anchoredPosition = new Vector2(145, -24);
+            var rSens = UITheme.CreatePanel(setCard, "RowSens", new Color(0.05f, 0.11f, 0.28f, 0.55f), new Vector2(700, 78), true);
+            rSens.anchoredPosition = new Vector2(0, 120);
+            UITheme.CreateText(rSens, "SensLbl", "SENSITIVITY", 24, Palette.UiTextLight).rectTransform.anchoredPosition = new Vector2(-205, 0);
+            ui.sensitivitySlider = CreateStyledSlider(rSens, "SensSlider", new Vector2(95, 0), 360);
 
-            var rQual = UITheme.CreatePanel(setCard, "RowQual", new Color(0.05f, 0.11f, 0.28f, 0.55f), new Vector2(660, 128));
-            rQual.anchoredPosition = new Vector2(0, -180);
-            UITheme.CreateText(rQual, "QualLbl", "GRAPHICS QUALITY", 24, Palette.UiTextMuted).rectTransform.anchoredPosition = new Vector2(0, 36);
-            ui.qualityLowBtn = UITheme.CreateArcadeButton(rQual, "QLow", "LOW", Palette.UiPanelLight, Palette.UiPanelDark, new Vector2(180, 64), 24);
-            ui.qualityLowBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(-200, -18);
-            ui.qualityMedBtn = UITheme.CreateArcadeButton(rQual, "QMed", "MED", Palette.UiPanelLight, Palette.UiPanelDark, new Vector2(180, 64), 24);
-            ui.qualityMedBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -18);
-            ui.qualityHighBtn = UITheme.CreateArcadeButton(rQual, "QHigh", "HIGH", Palette.UiPanelLight, Palette.UiPanelDark, new Vector2(180, 64), 24);
-            ui.qualityHighBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(200, -18);
+            var rCtrl = UITheme.CreatePanel(setCard, "RowCtrl", new Color(0.05f, 0.11f, 0.28f, 0.55f), new Vector2(700, 148));
+            rCtrl.anchoredPosition = new Vector2(0, -10);
+            ui.controlStatusText = UITheme.CreateText(rCtrl, "CtrlStat", "Touch Mode: Buttons", 24, Palette.GemCyan);
+            ui.controlStatusText.rectTransform.anchoredPosition = new Vector2(-120, 42);
+            ui.vibrationStatusText = UITheme.CreateText(rCtrl, "VibStat", "Vibration: ON", 24, Palette.CoinGold);
+            ui.vibrationStatusText.rectTransform.anchoredPosition = new Vector2(160, 42);
 
-            ui.closeSettingsButton = UITheme.CreateArcadeButton(setCard, "CloseSet", "SAVE & CLOSE", Palette.UiAccentGreen, Palette.UiAccentGreenDark, new Vector2(340, 88), 32);
-            ui.closeSettingsButton.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -315);
+            ui.controlButtonsToggle = UITheme.CreateArcadeButton(rCtrl, "BtnMode", "BUTTONS", Palette.UiAccentBlue, Palette.UiAccentBlueDark, new Vector2(205, 68), 22);
+            ui.controlButtonsToggle.GetComponent<RectTransform>().anchoredPosition = new Vector2(-220, -24);
+            ui.controlSwipeToggle = UITheme.CreateArcadeButton(rCtrl, "SwipeMode", "SWIPE", Palette.UiAccentPurple, Palette.UiAccentPurpleDark, new Vector2(205, 68), 22);
+            ui.controlSwipeToggle.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -24);
+            ui.vibrationToggle = UITheme.CreateArcadeButton(rCtrl, "VibBtn", "VIBRATE", Palette.UiAccentGold, Palette.UiAccentGoldDark, new Vector2(205, 68), 22);
+            ui.vibrationToggle.GetComponent<RectTransform>().anchoredPosition = new Vector2(220, -24);
+
+            var rQual = UITheme.CreatePanel(setCard, "RowQual", new Color(0.05f, 0.11f, 0.28f, 0.55f), new Vector2(700, 128));
+            rQual.anchoredPosition = new Vector2(0, -170);
+            UITheme.CreateText(rQual, "QualLbl", "GRAPHICS QUALITY", 22, Palette.UiTextMuted).rectTransform.anchoredPosition = new Vector2(0, 36);
+            ui.qualityLowBtn = UITheme.CreateArcadeButton(rQual, "QLow", "LOW", Palette.UiPanelLight, Palette.UiPanelDark, new Vector2(150, 62), 20);
+            ui.qualityLowBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(-240, -18);
+            ui.qualityMedBtn = UITheme.CreateArcadeButton(rQual, "QMed", "MED", Palette.UiPanelLight, Palette.UiPanelDark, new Vector2(150, 62), 20);
+            ui.qualityMedBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(-80, -18);
+            ui.qualityHighBtn = UITheme.CreateArcadeButton(rQual, "QHigh", "HIGH", Palette.UiPanelLight, Palette.UiPanelDark, new Vector2(150, 62), 20);
+            ui.qualityHighBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(80, -18);
+            ui.qualityUltraBtn = UITheme.CreateArcadeButton(rQual, "QUltra", "ULTRA", Palette.UiAccentPurple, Palette.UiAccentPurpleDark, new Vector2(150, 62), 20);
+            ui.qualityUltraBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(240, -18);
+
+            ui.closeSettingsButton = UITheme.CreateArcadeButton(setCard, "CloseSet", "SAVE & CLOSE", Palette.UiAccentGreen, Palette.UiAccentGreenDark, new Vector2(340, 82), 30);
+            ui.closeSettingsButton.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -395);
             closeSetX?.onClick.AddListener(() => setScrim.gameObject.SetActive(false));
             setScrim.gameObject.SetActive(false);
             ui.settingsModal = setScrim.gameObject;
@@ -575,6 +636,17 @@ namespace BallRunner.EditorTools
             pFill.fillAmount = 0f;
             UITheme.Stretch(pFill.rectTransform, 4f);
             hud.progressFill = pFill;
+
+            // Combo & Active Power-Up Pills under progress bar
+            hud.comboText = UITheme.CreateText(canvas.transform, "ComboText", "x2 COMBO!", 32, Palette.CoinGold);
+            hud.comboText.rectTransform.anchorMin = new Vector2(0.5f, 1f); hud.comboText.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+            hud.comboText.rectTransform.anchoredPosition = new Vector2(0, -198);
+            hud.comboText.gameObject.SetActive(false);
+
+            hud.powerUpText = UITheme.CreateText(canvas.transform, "PowerUpText", "", 26, Palette.GemCyan);
+            hud.powerUpText.rectTransform.anchorMin = new Vector2(0.5f, 1f); hud.powerUpText.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+            hud.powerUpText.rectTransform.anchoredPosition = new Vector2(0, -238);
+            hud.powerUpText.gameObject.SetActive(false);
 
             // Android Touch Controls Group
             var touchGroup = new GameObject("TouchControls");
