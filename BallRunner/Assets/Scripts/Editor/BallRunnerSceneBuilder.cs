@@ -311,10 +311,10 @@ namespace BallRunner.EditorTools
             var cam = UnityEngine.Camera.main;
             var follow = cam.gameObject.AddComponent<RunnerCameraFollow>();
             follow.orbitMode = true;
-            follow.orbitCenter = new Vector3(0f, 0.9f, 4.2f);
-            follow.orbitDistance = 5.6f;
-            follow.orbitHeight = 2.3f;
-            follow.orbitSpeedDeg = 4.5f;
+            follow.orbitCenter = new Vector3(0f, 1.0f, 4.6f);
+            follow.orbitDistance = 6.8f;
+            follow.orbitHeight = 3.1f;
+            follow.orbitSpeedDeg = 4.2f;
 
             var menuBallPrefab = LoadPrefab("Player/PlayerBall");
             var menuBallGo = menuBallPrefab != null ? (GameObject)PrefabUtility.InstantiatePrefab(menuBallPrefab) : null;
@@ -332,56 +332,52 @@ namespace BallRunner.EditorTools
             var canvas = CreateCanvas("MainMenuCanvas");
             var ui = canvas.gameObject.AddComponent<MainMenuUI>();
 
-            // Top stats pills
-            var coinPill = UITheme.CreatePanel(canvas.transform, "CoinsPill", Palette.UiPanelDark, new Vector2(200, 68), true);
-            coinPill.anchorMin = new Vector2(0, 1); coinPill.anchorMax = new Vector2(0, 1); coinPill.anchoredPosition = new Vector2(130, -68);
-            ui.totalCoinsText = UITheme.CreateText(coinPill, "Val", "0", 30, Palette.CoinGold);
-            UITheme.Stretch(ui.totalCoinsText.rectTransform);
+            // Top Safe-Area Currency Bar (well below iPhone notch!)
+            var coinPill = UITheme.CreateStatBadge(canvas.transform, "CoinsPill", "COINS", out ui.totalCoinsText, Palette.UiAccentGoldDark, new Vector2(310, 70));
+            coinPill.anchorMin = new Vector2(0.5f, 1f); coinPill.anchorMax = new Vector2(0.5f, 1f);
+            coinPill.anchoredPosition = new Vector2(-310, -118);
 
-            var gemPill = UITheme.CreatePanel(canvas.transform, "GemsPill", Palette.UiPanelDark, new Vector2(200, 68), true);
-            gemPill.anchorMin = new Vector2(1, 1); gemPill.anchorMax = new Vector2(1, 1); gemPill.anchoredPosition = new Vector2(-130, -68);
-            ui.totalGemsText = UITheme.CreateText(gemPill, "Val", "0", 30, Palette.GemCyan);
-            UITheme.Stretch(ui.totalGemsText.rectTransform);
+            var gemPill = UITheme.CreateStatBadge(canvas.transform, "GemsPill", "GEMS", out ui.totalGemsText, Palette.UiAccentBlueDark, new Vector2(290, 70));
+            gemPill.anchorMin = new Vector2(0.5f, 1f); gemPill.anchorMax = new Vector2(0.5f, 1f);
+            gemPill.anchoredPosition = new Vector2(320, -118);
 
-            // Title Logo anchored cleanly at top so the 3D Hero Ball shines unobstructed in the center!
-            var logo = UITheme.CreatePanel(canvas.transform, "LogoBadge", Palette.UiPanelDark, new Vector2(680, 138), true);
+            // Stylized Title Logo Card cleanly below currency bar
+            var logo = UITheme.CreatePanel(canvas.transform, "LogoBadge", Palette.UiPanelDark, new Vector2(820, 148), true);
             logo.anchorMin = new Vector2(0.5f, 1f); logo.anchorMax = new Vector2(0.5f, 1f);
-            logo.anchoredPosition = new Vector2(0, -110);
-            var logoTxt = UITheme.CreateText(logo, "Title", "BALL RUNNER", 72, Palette.CoinGold);
+            logo.anchoredPosition = new Vector2(0, -258);
+            var logoInner = UITheme.CreatePanel(logo, "Inner", Palette.UiPanelMid, Vector2.zero, true);
+            UITheme.Stretch(logoInner, 8f);
+            var logoTxt = UITheme.CreateText(logoInner, "Title", "BALL RUNNER", 74, Palette.CoinGold);
             UITheme.Stretch(logoTxt.rectTransform);
             var sh = logoTxt.gameObject.AddComponent<Shadow>();
             sh.effectColor = Palette.UiAccentRedDark; sh.effectDistance = new Vector2(0, -6);
             ui.titleLogo = logo;
 
-            var sub = UITheme.CreateText(canvas.transform, "Subtitle", "SKY ARCADE 3D", 24, Palette.UiTextLight);
-            sub.rectTransform.anchorMin = new Vector2(0.5f, 1f); sub.rectTransform.anchorMax = new Vector2(0.5f, 1f);
-            sub.rectTransform.anchoredPosition = new Vector2(0, -198);
+            var subPill = UITheme.CreatePanel(canvas.transform, "SubBadge", Palette.UiPanelDark, new Vector2(340, 44), true);
+            subPill.anchorMin = new Vector2(0.5f, 1f); subPill.anchorMax = new Vector2(0.5f, 1f);
+            subPill.anchoredPosition = new Vector2(0, -346);
+            var sub = UITheme.CreateText(subPill, "Subtitle", "SKY ARCADE 3D", 22, Palette.GemCyan);
+            UITheme.Stretch(sub.rectTransform);
 
-            // Bottom Action Dock (keeps center 3D ball 100% clear!)
-            ui.playButton = UITheme.CreateArcadeButton(canvas.transform, "PlayBtn", "PLAY NOW", Palette.UiAccentGreen, Palette.UiAccentGreenDark, new Vector2(460, 108), 44);
-            var playRt = ui.playButton.GetComponent<RectTransform>();
-            playRt.anchorMin = new Vector2(0.5f, 0f); playRt.anchorMax = new Vector2(0.5f, 0f);
-            playRt.anchoredPosition = new Vector2(0, 210);
+            // Sleek Bottom Action Dock (high-contrast backdrop + crisp finger-friendly 2x2 grid)
+            var dock = UITheme.CreatePanel(canvas.transform, "BottomDock", new Color(0.05f, 0.11f, 0.26f, 0.80f), new Vector2(960, 390));
+            dock.anchorMin = new Vector2(0.5f, 0f); dock.anchorMax = new Vector2(0.5f, 0f);
+            dock.anchoredPosition = new Vector2(0, 215);
 
-            ui.levelsButton = UITheme.CreateArcadeButton(canvas.transform, "LevelsBtn", "LEVELS", Palette.UiAccentBlue, Palette.UiAccentBlueDark, new Vector2(195, 80), 24);
-            var lvlRt = ui.levelsButton.GetComponent<RectTransform>();
-            lvlRt.anchorMin = new Vector2(0.5f, 0f); lvlRt.anchorMax = new Vector2(0.5f, 0f);
-            lvlRt.anchoredPosition = new Vector2(-315, 92);
+            ui.playButton = UITheme.CreateArcadeButton(dock, "PlayBtn", "PLAY NOW", Palette.UiAccentGreen, Palette.UiAccentGreenDark, new Vector2(860, 114), 46);
+            ui.playButton.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 115);
 
-            ui.skinsButton = UITheme.CreateArcadeButton(canvas.transform, "SkinsBtn", "SHOP", Palette.UiAccentPurple, Palette.UiAccentPurpleDark, new Vector2(195, 80), 24);
-            var skRt = ui.skinsButton.GetComponent<RectTransform>();
-            skRt.anchorMin = new Vector2(0.5f, 0f); skRt.anchorMax = new Vector2(0.5f, 0f);
-            skRt.anchoredPosition = new Vector2(-105, 92);
+            ui.levelsButton = UITheme.CreateArcadeButton(dock, "LevelsBtn", "LEVELS", Palette.UiAccentBlue, Palette.UiAccentBlueDark, new Vector2(415, 84), 28);
+            ui.levelsButton.GetComponent<RectTransform>().anchoredPosition = new Vector2(-222, -4);
 
-            ui.missionsButton = UITheme.CreateArcadeButton(canvas.transform, "MissionsBtn", "MISSIONS", Palette.UiAccentRed, Palette.UiAccentRedDark, new Vector2(195, 80), 22);
-            var mRt = ui.missionsButton.GetComponent<RectTransform>();
-            mRt.anchorMin = new Vector2(0.5f, 0f); mRt.anchorMax = new Vector2(0.5f, 0f);
-            mRt.anchoredPosition = new Vector2(105, 92);
+            ui.skinsButton = UITheme.CreateArcadeButton(dock, "SkinsBtn", "BALL SHOP", Palette.UiAccentPurple, Palette.UiAccentPurpleDark, new Vector2(415, 84), 28);
+            ui.skinsButton.GetComponent<RectTransform>().anchoredPosition = new Vector2(222, -4);
 
-            ui.settingsButton = UITheme.CreateArcadeButton(canvas.transform, "SettingsBtn", "SETTINGS", Palette.UiAccentGold, Palette.UiAccentGoldDark, new Vector2(195, 80), 22);
-            var stRt = ui.settingsButton.GetComponent<RectTransform>();
-            stRt.anchorMin = new Vector2(0.5f, 0f); stRt.anchorMax = new Vector2(0.5f, 0f);
-            stRt.anchoredPosition = new Vector2(315, 92);
+            ui.missionsButton = UITheme.CreateArcadeButton(dock, "MissionsBtn", "MISSIONS", Palette.UiAccentRed, Palette.UiAccentRedDark, new Vector2(415, 84), 28);
+            ui.missionsButton.GetComponent<RectTransform>().anchoredPosition = new Vector2(-222, -104);
+
+            ui.settingsButton = UITheme.CreateArcadeButton(dock, "SettingsBtn", "SETTINGS", Palette.UiAccentGold, Palette.UiAccentGoldDark, new Vector2(415, 84), 28);
+            ui.settingsButton.GetComponent<RectTransform>().anchoredPosition = new Vector2(222, -104);
 
             // Ball & Animation Shop Modal (10 Skins + 4 Animations + Double Jump Ability)
             var skinScrim = UITheme.CreatePanel(canvas.transform, "SkinModal", Palette.UiScrim, Vector2.zero);

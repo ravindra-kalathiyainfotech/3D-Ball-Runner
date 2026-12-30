@@ -228,8 +228,8 @@ namespace BallRunner.Levels
                     SpawnObstacle(s.obstacle, new Vector3(segX + s.obstacleX, obsY, obsZ), s.movingAmp, s.movingSpeed, i);
                 }
 
-                // Spawn coins
-                if (s.coinLine && collectibleCoin != null)
+                // Spawn coins (skip segment 0 on menu backdrop so no giant coin blocks the camera/dock)
+                if (s.coinLine && collectibleCoin != null && !(isMenuBackdrop && i == 0))
                 {
                     int coinCount = Mathf.Max(2, Mathf.RoundToInt(s.length / 2.5f));
                     for (int c = 0; c < coinCount; c++)
