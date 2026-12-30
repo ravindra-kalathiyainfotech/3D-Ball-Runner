@@ -311,10 +311,13 @@ namespace BallRunner.EditorTools
             var cam = UnityEngine.Camera.main;
             var follow = cam.gameObject.AddComponent<RunnerCameraFollow>();
             follow.orbitMode = true;
-            follow.orbitCenter = new Vector3(0f, 1.0f, 4.6f);
-            follow.orbitDistance = 6.8f;
-            follow.orbitHeight = 3.1f;
-            follow.orbitSpeedDeg = 4.2f;
+            follow.orbitPingPong = true;
+            follow.orbitBaseAngle = 14f;
+            follow.orbitAmplitude = 16f;
+            follow.orbitCenter = new Vector3(0f, 0.72f, 6.2f);
+            follow.orbitDistance = 5.4f;
+            follow.orbitHeight = 2.35f;
+            follow.orbitSpeedDeg = 4.5f;
 
             var menuBallPrefab = LoadPrefab("Player/PlayerBall");
             var menuBallGo = menuBallPrefab != null ? (GameObject)PrefabUtility.InstantiatePrefab(menuBallPrefab) : null;
@@ -332,52 +335,99 @@ namespace BallRunner.EditorTools
             var canvas = CreateCanvas("MainMenuCanvas");
             var ui = canvas.gameObject.AddComponent<MainMenuUI>();
 
-            // Top Safe-Area Currency Bar (well below iPhone notch!)
-            var coinPill = UITheme.CreateStatBadge(canvas.transform, "CoinsPill", "COINS", out ui.totalCoinsText, Palette.UiAccentGoldDark, new Vector2(310, 70));
+            // 1. Top Safe-Area HUD: Settings Gear (left) + Coin & Gem Icon Pills (right)
+            ui.settingsButton = UITheme.CreateIconCircleButton(canvas.transform, "SettingsBtn", UITheme.GearIconSprite, Palette.UiAccentGold, Palette.UiAccentGoldDark, 78f);
+            var setBtnRt = ui.settingsButton.GetComponent<RectTransform>();
+            setBtnRt.anchorMin = new Vector2(0.5f, 1f); setBtnRt.anchorMax = new Vector2(0.5f, 1f);
+            setBtnRt.anchoredPosition = new Vector2(-415f, -116f);
+
+            var coinPill = UITheme.CreateCurrencyPill(canvas.transform, "CoinsPill", UITheme.CoinIconSprite, out ui.totalCoinsText, Palette.UiAccentGoldDark, new Vector2(275f, 64f));
             coinPill.anchorMin = new Vector2(0.5f, 1f); coinPill.anchorMax = new Vector2(0.5f, 1f);
-            coinPill.anchoredPosition = new Vector2(-310, -118);
+            coinPill.anchoredPosition = new Vector2(-130f, -116f);
 
-            var gemPill = UITheme.CreateStatBadge(canvas.transform, "GemsPill", "GEMS", out ui.totalGemsText, Palette.UiAccentBlueDark, new Vector2(290, 70));
+            var gemPill = UITheme.CreateCurrencyPill(canvas.transform, "GemsPill", UITheme.GemIconSprite, out ui.totalGemsText, Palette.UiAccentBlueDark, new Vector2(255f, 64f));
             gemPill.anchorMin = new Vector2(0.5f, 1f); gemPill.anchorMax = new Vector2(0.5f, 1f);
-            gemPill.anchoredPosition = new Vector2(320, -118);
+            gemPill.anchoredPosition = new Vector2(180f, -116f);
 
-            // Stylized Title Logo Card cleanly below currency bar
-            var logo = UITheme.CreatePanel(canvas.transform, "LogoBadge", Palette.UiPanelDark, new Vector2(820, 148), true);
+            // 2. Layered Arcade Crest Logo ("BALL" + "RUNNER" + Ribbon)
+            var logoRoot = new GameObject("LogoCrest");
+            logoRoot.transform.SetParent(canvas.transform, false);
+            var logo = logoRoot.AddComponent<RectTransform>();
             logo.anchorMin = new Vector2(0.5f, 1f); logo.anchorMax = new Vector2(0.5f, 1f);
-            logo.anchoredPosition = new Vector2(0, -258);
-            var logoInner = UITheme.CreatePanel(logo, "Inner", Palette.UiPanelMid, Vector2.zero, true);
-            UITheme.Stretch(logoInner, 8f);
-            var logoTxt = UITheme.CreateText(logoInner, "Title", "BALL RUNNER", 74, Palette.CoinGold);
-            UITheme.Stretch(logoTxt.rectTransform);
-            var sh = logoTxt.gameObject.AddComponent<Shadow>();
-            sh.effectColor = Palette.UiAccentRedDark; sh.effectDistance = new Vector2(0, -6);
+            logo.sizeDelta = new Vector2(780f, 190f);
+            logo.anchoredPosition = new Vector2(0f, -275f);
             ui.titleLogo = logo;
 
-            var subPill = UITheme.CreatePanel(canvas.transform, "SubBadge", Palette.UiPanelDark, new Vector2(340, 44), true);
-            subPill.anchorMin = new Vector2(0.5f, 1f); subPill.anchorMax = new Vector2(0.5f, 1f);
-            subPill.anchoredPosition = new Vector2(0, -346);
-            var sub = UITheme.CreateText(subPill, "Subtitle", "SKY ARCADE 3D", 22, Palette.GemCyan);
+            var logoBack = UITheme.CreatePanel(logo, "BackGlow", new Color(0.05f, 0.14f, 0.34f, 0.86f), new Vector2(720f, 138f), true);
+            logoBack.anchoredPosition = new Vector2(0f, 10f);
+            var logoGoldRim = UITheme.CreatePanel(logoBack, "GoldRim", Palette.UiAccentGold, Vector2.zero, true);
+            UITheme.Stretch(logoGoldRim, 5f);
+            var logoFace = UITheme.CreatePanel(logoGoldRim, "Face", new Color(0.07f, 0.18f, 0.44f, 1f), Vector2.zero, true);
+            UITheme.Stretch(logoFace, 5f);
+
+            var ballWord = UITheme.CreateText(logoFace, "BallWord", "BALL", 68, Color.white);
+            ballWord.rectTransform.anchorMin = new Vector2(0.05f, 0f); ballWord.rectTransform.anchorMax = new Vector2(0.42f, 1f);
+            ballWord.rectTransform.offsetMin = Vector2.zero; ballWord.rectTransform.offsetMax = Vector2.zero;
+            UITheme.AddTextStroke(ballWord, new Color(0.03f, 0.08f, 0.22f, 1f), new Vector2(3f, -3f), Palette.UiAccentBlueDark, new Vector2(0f, -6f));
+
+            var runnerWord = UITheme.CreateText(logoFace, "RunnerWord", "RUNNER", 70, Palette.CoinGold);
+            runnerWord.rectTransform.anchorMin = new Vector2(0.40f, 0f); runnerWord.rectTransform.anchorMax = new Vector2(0.96f, 1f);
+            runnerWord.rectTransform.offsetMin = Vector2.zero; runnerWord.rectTransform.offsetMax = Vector2.zero;
+            UITheme.AddTextStroke(runnerWord, new Color(0.28f, 0.08f, 0.02f, 1f), new Vector2(3f, -3f), Palette.UiAccentRedDark, new Vector2(0f, -6f));
+
+            var subRibbon = UITheme.CreatePanel(logo, "SubRibbon", Palette.UiAccentBlue, new Vector2(360f, 44f), true);
+            subRibbon.anchoredPosition = new Vector2(0f, -66f);
+            var subRibbonSh = subRibbon.gameObject.AddComponent<Shadow>();
+            subRibbonSh.effectColor = new Color(0f, 0f, 0f, 0.45f); subRibbonSh.effectDistance = new Vector2(0f, -4f);
+            var sub = UITheme.CreateText(subRibbon, "Subtitle", "SKY ARCADE 3D", 22, Color.white);
             UITheme.Stretch(sub.rectTransform);
+            UITheme.AddTextStroke(sub, Palette.UiPanelDark, new Vector2(1.5f, -1.5f), new Color(0f, 0f, 0f, 0.35f), new Vector2(0f, -2f));
 
-            // Sleek Bottom Action Dock (high-contrast backdrop + crisp finger-friendly 2x2 grid)
-            var dock = UITheme.CreatePanel(canvas.transform, "BottomDock", new Color(0.05f, 0.11f, 0.26f, 0.80f), new Vector2(960, 390));
-            dock.anchorMin = new Vector2(0.5f, 0f); dock.anchorMax = new Vector2(0.5f, 0f);
-            dock.anchoredPosition = new Vector2(0, 215);
+            // 3. Center-Lower Stage & Equipped Skin Status Pill (leaves 3D Hero Ball unobstructed!)
+            var stagePill = UITheme.CreatePanel(canvas.transform, "StagePill", new Color(0.05f, 0.12f, 0.28f, 0.84f), new Vector2(740f, 54f), true);
+            stagePill.anchorMin = new Vector2(0.5f, 0f); stagePill.anchorMax = new Vector2(0.5f, 0f);
+            stagePill.anchoredPosition = new Vector2(0f, 382f);
+            ui.currentStageText = UITheme.CreateText(stagePill, "StageTxt", "STAGE 1  •  TROPICAL SKY RUN", 23, Palette.GemCyan);
+            ui.currentStageText.rectTransform.anchorMin = new Vector2(0.04f, 0f); ui.currentStageText.rectTransform.anchorMax = new Vector2(0.64f, 1f);
+            ui.currentStageText.rectTransform.offsetMin = Vector2.zero; ui.currentStageText.rectTransform.offsetMax = Vector2.zero;
+            ui.currentStageText.alignment = TextAnchor.MiddleLeft;
 
-            ui.playButton = UITheme.CreateArcadeButton(dock, "PlayBtn", "PLAY NOW", Palette.UiAccentGreen, Palette.UiAccentGreenDark, new Vector2(860, 114), 46);
-            ui.playButton.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 115);
+            var skinChip = UITheme.CreatePanel(stagePill, "SkinChip", Palette.UiAccentPurpleDark, new Vector2(236f, 40f), true);
+            skinChip.anchorMin = new Vector2(1f, 0.5f); skinChip.anchorMax = new Vector2(1f, 0.5f);
+            skinChip.anchoredPosition = new Vector2(-126f, 0f);
+            ui.activeSkinBadgeText = UITheme.CreateText(skinChip, "SkinTxt", "CLASSIC BALL", 19, Color.white);
+            UITheme.Stretch(ui.activeSkinBadgeText.rectTransform);
 
-            ui.levelsButton = UITheme.CreateArcadeButton(dock, "LevelsBtn", "LEVELS", Palette.UiAccentBlue, Palette.UiAccentBlueDark, new Vector2(415, 84), 28);
-            ui.levelsButton.GetComponent<RectTransform>().anchoredPosition = new Vector2(-222, -4);
+            // 4. Floating Bottom Action Dock (Hero PLAY button + 3 Icon-Tile Nav Buttons)
+            ui.playButton = UITheme.CreateArcadeButton(canvas.transform, "PlayBtn", "   PLAY NOW", Palette.UiAccentGreen, Palette.UiAccentGreenDark, new Vector2(740f, 122f), 46);
+            var playRt = ui.playButton.GetComponent<RectTransform>();
+            playRt.anchorMin = new Vector2(0.5f, 0f); playRt.anchorMax = new Vector2(0.5f, 0f);
+            playRt.anchoredPosition = new Vector2(0f, 272f);
+            var playIconGo = new GameObject("PlayIcon");
+            playIconGo.transform.SetParent(ui.playButton.transform.Find("Face"), false);
+            var playIconImg = playIconGo.AddComponent<Image>();
+            playIconImg.sprite = UITheme.PlayIconSprite;
+            playIconImg.preserveAspect = true;
+            playIconImg.raycastTarget = false;
+            var pirt = playIconImg.rectTransform;
+            pirt.anchorMin = new Vector2(0.5f, 0.5f); pirt.anchorMax = new Vector2(0.5f, 0.5f);
+            pirt.sizeDelta = new Vector2(46f, 46f);
+            pirt.anchoredPosition = new Vector2(-150f, 0f);
 
-            ui.skinsButton = UITheme.CreateArcadeButton(dock, "SkinsBtn", "BALL SHOP", Palette.UiAccentPurple, Palette.UiAccentPurpleDark, new Vector2(415, 84), 28);
-            ui.skinsButton.GetComponent<RectTransform>().anchoredPosition = new Vector2(222, -4);
+            ui.levelsButton = UITheme.CreateIconTileButton(canvas.transform, "LevelsBtn", "LEVELS", UITheme.LevelsIconSprite, Palette.UiAccentBlue, Palette.UiAccentBlueDark, new Vector2(236f, 118f));
+            var lvlRt = ui.levelsButton.GetComponent<RectTransform>();
+            lvlRt.anchorMin = new Vector2(0.5f, 0f); lvlRt.anchorMax = new Vector2(0.5f, 0f);
+            lvlRt.anchoredPosition = new Vector2(-252f, 128f);
 
-            ui.missionsButton = UITheme.CreateArcadeButton(dock, "MissionsBtn", "MISSIONS", Palette.UiAccentRed, Palette.UiAccentRedDark, new Vector2(415, 84), 28);
-            ui.missionsButton.GetComponent<RectTransform>().anchoredPosition = new Vector2(-222, -104);
+            ui.skinsButton = UITheme.CreateIconTileButton(canvas.transform, "SkinsBtn", "BALL SHOP", UITheme.SkinIconSprite, Palette.UiAccentPurple, Palette.UiAccentPurpleDark, new Vector2(236f, 118f));
+            var sknRt = ui.skinsButton.GetComponent<RectTransform>();
+            sknRt.anchorMin = new Vector2(0.5f, 0f); sknRt.anchorMax = new Vector2(0.5f, 0f);
+            sknRt.anchoredPosition = new Vector2(0f, 128f);
 
-            ui.settingsButton = UITheme.CreateArcadeButton(dock, "SettingsBtn", "SETTINGS", Palette.UiAccentGold, Palette.UiAccentGoldDark, new Vector2(415, 84), 28);
-            ui.settingsButton.GetComponent<RectTransform>().anchoredPosition = new Vector2(222, -104);
+            ui.missionsButton = UITheme.CreateIconTileButton(canvas.transform, "MissionsBtn", "MISSIONS", UITheme.TrophyIconSprite, Palette.UiAccentRed, Palette.UiAccentRedDark, new Vector2(236f, 118f));
+            var misRt = ui.missionsButton.GetComponent<RectTransform>();
+            misRt.anchorMin = new Vector2(0.5f, 0f); misRt.anchorMax = new Vector2(0.5f, 0f);
+            misRt.anchoredPosition = new Vector2(252f, 128f);
 
             // Ball & Animation Shop Modal (10 Skins + 4 Animations + Double Jump Ability)
             var skinScrim = UITheme.CreatePanel(canvas.transform, "SkinModal", Palette.UiScrim, Vector2.zero);

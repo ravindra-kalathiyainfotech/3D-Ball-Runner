@@ -38,6 +38,8 @@ namespace BallRunner.UI
         public Text controlStatusText;
         public Text vibrationStatusText;
         public Text skinNameText;
+        public Text currentStageText;
+        public Text activeSkinBadgeText;
         public RectTransform titleLogo;
 
         public Button[] skinButtons;
@@ -180,8 +182,13 @@ namespace BallRunner.UI
         {
             if (titleLogo != null)
             {
-                float s = 1f + Mathf.Sin(Time.unscaledTime * 2.2f) * 0.035f;
+                float s = 1f + Mathf.Sin(Time.unscaledTime * 2.1f) * 0.028f;
                 titleLogo.localScale = new Vector3(s, s, 1f);
+            }
+            if (playButton != null && (settingsModal == null || !settingsModal.activeSelf) && (skinModal == null || !skinModal.activeSelf) && (missionsModal == null || !missionsModal.activeSelf))
+            {
+                float p = 1f + Mathf.Sin(Time.unscaledTime * 3.2f) * 0.024f;
+                playButton.transform.localScale = new Vector3(p, p, 1f);
             }
         }
 
@@ -190,6 +197,16 @@ namespace BallRunner.UI
             if (totalCoinsText != null) totalCoinsText.text = SaveManager.Data.totalCoins.ToString();
             if (totalGemsText != null) totalGemsText.text = SaveManager.Data.totalGems.ToString();
             if (shopCoinsText != null) shopCoinsText.text = $"COINS: {SaveManager.Data.totalCoins}   •   GEMS: {SaveManager.Data.totalGems}";
+            if (currentStageText != null)
+            {
+                int lvl = Mathf.Clamp(SaveManager.Data.unlockedLevel, 1, GameConstants.TotalLevels);
+                currentStageText.text = $"STAGE {lvl}  •  {Levels.LevelDefinitions.GetLevel(lvl).levelName.ToUpper()}";
+            }
+            if (activeSkinBadgeText != null)
+            {
+                int sel = Mathf.Clamp(SaveManager.Data.selectedSkinIndex, 0, Palette.BallSkins.Length - 1);
+                activeSkinBadgeText.text = $"{Palette.BallSkins[sel].Name.ToUpper()} BALL";
+            }
         }
 
         private void SyncSettingsUI()

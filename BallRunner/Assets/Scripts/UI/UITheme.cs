@@ -15,6 +15,13 @@ namespace BallRunner.UI
         private static Sprite _pillSprite;
         private static Sprite _buttonSprite;
         private static Sprite _circleSprite;
+        private static Sprite _coinIcon;
+        private static Sprite _gemIcon;
+        private static Sprite _playIcon;
+        private static Sprite _gearIcon;
+        private static Sprite _levelsIcon;
+        private static Sprite _skinIcon;
+        private static Sprite _trophyIcon;
         private static Font _defaultFont;
 
         public static Font DefaultFont
@@ -280,6 +287,223 @@ namespace BallRunner.UI
             valueText.rectTransform.offsetMin = Vector2.zero;
             valueText.rectTransform.offsetMax = new Vector2(-16f, 0f);
             return pill;
+        }
+
+        // ---------------- PROCEDURAL ARCADE ICONS ----------------
+        public static Sprite CoinIconSprite => _coinIcon ??= CreateIconSprite(96, (x, y) =>
+        {
+            float d = Mathf.Sqrt(x * x + y * y);
+            if (d > 0.88f) return Color.clear;
+            if (d > 0.72f) return new Color(0.88f, 0.52f, 0.05f, 1f);
+            if (d > 0.58f) return new Color(1.00f, 0.84f, 0.16f, 1f);
+            // Inner star/emboss
+            float ang = Mathf.Atan2(y, x);
+            float starR = 0.26f + 0.14f * Mathf.Cos(5f * ang);
+            if (d < starR) return new Color(1.00f, 0.95f, 0.55f, 1f);
+            return new Color(0.98f, 0.74f, 0.10f, 1f);
+        });
+
+        public static Sprite GemIconSprite => _gemIcon ??= CreateIconSprite(96, (x, y) =>
+        {
+            float d = Mathf.Abs(x) * 1.15f + Mathf.Abs(y) * 0.90f;
+            if (d > 0.86f) return Color.clear;
+            if (d > 0.68f) return new Color(0.05f, 0.52f, 0.92f, 1f);
+            if (y > 0.12f && x < 0.20f) return new Color(0.68f, 0.96f, 1.00f, 1f);
+            return new Color(0.18f, 0.82f, 1.00f, 1f);
+        });
+
+        public static Sprite PlayIconSprite => _playIcon ??= CreateIconSprite(96, (x, y) =>
+        {
+            // Right-pointing rounded triangle
+            float nx = x + 0.12f;
+            if (nx < -0.45f || nx > 0.65f) return Color.clear;
+            float halfH = (0.65f - nx) * 0.62f;
+            return Mathf.Abs(y) <= halfH ? Color.white : Color.clear;
+        });
+
+        public static Sprite GearIconSprite => _gearIcon ??= CreateIconSprite(96, (x, y) =>
+        {
+            float d = Mathf.Sqrt(x * x + y * y);
+            float ang = Mathf.Atan2(y, x);
+            float teeth = 0.62f + 0.18f * Mathf.Clamp(Mathf.Cos(8f * ang) * 2.4f, -1f, 1f);
+            if (d > teeth || d < 0.25f) return Color.clear;
+            return Color.white;
+        });
+
+        public static Sprite LevelsIconSprite => _levelsIcon ??= CreateIconSprite(96, (x, y) =>
+        {
+            // 3 ascending arcade bars / podium steps
+            bool b1 = x > -0.68f && x < -0.28f && y > -0.58f && y < 0.10f;
+            bool b2 = x > -0.20f && x < 0.20f && y > -0.58f && y < 0.58f;
+            bool b3 = x > 0.28f && x < 0.68f && y > -0.58f && y < 0.30f;
+            return (b1 || b2 || b3) ? Color.white : Color.clear;
+        });
+
+        public static Sprite SkinIconSprite => _skinIcon ??= CreateIconSprite(96, (x, y) =>
+        {
+            float d = Mathf.Sqrt(x * x + y * y);
+            if (d > 0.72f) return Color.clear;
+            // Stylized striped sphere
+            if (Mathf.Abs(y - x * 0.45f) < 0.11f) return new Color(0.85f, 0.94f, 1f, 1f);
+            if (Mathf.Abs(y + 0.32f) < 0.08f) return new Color(0.85f, 0.94f, 1f, 1f);
+            return Color.white;
+        });
+
+        public static Sprite TrophyIconSprite => _trophyIcon ??= CreateIconSprite(96, (x, y) =>
+        {
+            bool cup = Mathf.Abs(x) < (0.48f + y * 0.22f) && y > -0.15f && y < 0.65f;
+            bool stem = Mathf.Abs(x) < 0.14f && y > -0.48f && y <= -0.15f;
+            bool baseBar = Mathf.Abs(x) < 0.44f && y > -0.66f && y <= -0.46f;
+            bool handles = (Mathf.Abs(Mathf.Abs(x) - 0.55f) < 0.14f) && y > 0.10f && y < 0.52f;
+            return (cup || stem || baseBar || handles) ? Color.white : Color.clear;
+        });
+
+        private static Sprite CreateIconSprite(int size, System.Func<float, float, Color> pixelFn)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            Color[] pixels = new Color[size * size];
+            for (int py = 0; py < size; py++)
+            {
+                float ny = (py / (float)(size - 1)) * 2f - 1f;
+                for (int px = 0; px < size; px++)
+                {
+                    float nx = (px / (float)(size - 1)) * 2f - 1f;
+                    pixels[py * size + px] = pixelFn(nx, ny);
+                }
+            }
+            tex.SetPixels(pixels);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+        }
+
+        public static void AddTextStroke(Text txt, Color outlineColor, Vector2 outlineDist, Color shadowColor, Vector2 shadowDist)
+        {
+            var ol = txt.gameObject.AddComponent<Outline>();
+            ol.effectColor = outlineColor;
+            ol.effectDistance = outlineDist;
+            var sh = txt.gameObject.AddComponent<Shadow>();
+            sh.effectColor = shadowColor;
+            sh.effectDistance = shadowDist;
+        }
+
+        public static RectTransform CreateCurrencyPill(Transform parent, string name, Sprite iconSprite, out Text valueText, Color badgeBg, Vector2 size)
+        {
+            var pill = CreatePanel(parent, name, new Color(0.06f, 0.12f, 0.28f, 0.90f), size, true);
+            var sh = pill.gameObject.AddComponent<Shadow>();
+            sh.effectColor = new Color(0f, 0f, 0f, 0.40f);
+            sh.effectDistance = new Vector2(0f, -5f);
+
+            var iconCircle = CreatePanel(pill, "IconBg", badgeBg, new Vector2(size.y + 8f, size.y + 8f), false);
+            iconCircle.GetComponent<Image>().sprite = CircleSprite;
+            iconCircle.GetComponent<Image>().type = Image.Type.Simple;
+            iconCircle.anchorMin = new Vector2(0f, 0.5f);
+            iconCircle.anchorMax = new Vector2(0f, 0.5f);
+            iconCircle.anchoredPosition = new Vector2(size.y * 0.45f, 0f);
+
+            var iconGo = new GameObject("Icon");
+            iconGo.transform.SetParent(iconCircle, false);
+            var iconImg = iconGo.AddComponent<Image>();
+            iconImg.sprite = iconSprite;
+            iconImg.preserveAspect = true;
+            iconImg.raycastTarget = false;
+            Stretch(iconImg.rectTransform, 10f);
+
+            valueText = CreateText(pill, "Val", "0", 34, Palette.UiTextLight, TextAnchor.MiddleCenter, FontStyle.Bold);
+            valueText.rectTransform.anchorMin = new Vector2(0.32f, 0f);
+            valueText.rectTransform.anchorMax = new Vector2(1f, 1f);
+            valueText.rectTransform.offsetMin = Vector2.zero;
+            valueText.rectTransform.offsetMax = new Vector2(-18f, 0f);
+            AddTextStroke(valueText, new Color(0.04f, 0.08f, 0.20f, 0.85f), new Vector2(2f, -2f), new Color(0f, 0f, 0f, 0.4f), new Vector2(0f, -3f));
+            return pill;
+        }
+
+        public static Button CreateIconTileButton(Transform parent, string name, string label, Sprite iconSprite, Color faceColor, Color shadowColor, Vector2 size)
+        {
+            var root = CreatePanel(parent, name, Color.Lerp(shadowColor, Color.black, 0.45f), size, false);
+            root.GetComponent<Image>().sprite = ButtonSprite;
+            var btn = root.gameObject.AddComponent<Button>();
+
+            var lipGo = new GameObject("Lip");
+            lipGo.transform.SetParent(root, false);
+            var lipImg = lipGo.AddComponent<Image>();
+            lipImg.sprite = ButtonSprite;
+            lipImg.type = Image.Type.Sliced;
+            lipImg.color = shadowColor;
+            var lipRt = lipGo.GetComponent<RectTransform>();
+            lipRt.anchorMin = Vector2.zero; lipRt.anchorMax = Vector2.one;
+            lipRt.offsetMin = new Vector2(3f, 3f); lipRt.offsetMax = new Vector2(-3f, -3f);
+
+            var faceGo = new GameObject("Face");
+            faceGo.transform.SetParent(root, false);
+            var faceImg = faceGo.AddComponent<Image>();
+            faceImg.sprite = ButtonSprite;
+            faceImg.type = Image.Type.Sliced;
+            faceImg.color = faceColor;
+            var faceRt = faceGo.GetComponent<RectTransform>();
+            faceRt.anchorMin = Vector2.zero; faceRt.anchorMax = Vector2.one;
+            faceRt.offsetMin = new Vector2(3f, 11f); faceRt.offsetMax = new Vector2(-3f, -3f);
+
+            var glossGo = new GameObject("TopRim");
+            glossGo.transform.SetParent(faceGo.transform, false);
+            var glossImg = glossGo.AddComponent<Image>();
+            glossImg.sprite = ButtonSprite;
+            glossImg.type = Image.Type.Sliced;
+            glossImg.color = new Color(1f, 1f, 1f, 0.18f);
+            glossImg.raycastTarget = false;
+            var glossRt = glossGo.GetComponent<RectTransform>();
+            glossRt.anchorMin = new Vector2(0.05f, 0.78f); glossRt.anchorMax = new Vector2(0.95f, 0.96f);
+            glossRt.offsetMin = Vector2.zero; glossRt.offsetMax = Vector2.zero;
+
+            var iconGo = new GameObject("Icon");
+            iconGo.transform.SetParent(faceGo.transform, false);
+            var iconImg = iconGo.AddComponent<Image>();
+            iconImg.sprite = iconSprite;
+            iconImg.preserveAspect = true;
+            iconImg.raycastTarget = false;
+            var irt = iconImg.rectTransform;
+            irt.anchorMin = new Vector2(0.5f, 0.5f); irt.anchorMax = new Vector2(0.5f, 0.5f);
+            irt.sizeDelta = new Vector2(46f, 46f);
+            irt.anchoredPosition = new Vector2(0f, 16f);
+
+            var txt = CreateText(faceGo.transform, "Label", label, 22, Palette.UiTextLight, TextAnchor.MiddleCenter, FontStyle.Bold);
+            txt.rectTransform.anchorMin = new Vector2(0f, 0f); txt.rectTransform.anchorMax = new Vector2(1f, 0.42f);
+            txt.rectTransform.offsetMin = Vector2.zero; txt.rectTransform.offsetMax = Vector2.zero;
+            AddTextStroke(txt, new Color(0f, 0f, 0f, 0.55f), new Vector2(1.5f, -1.5f), new Color(0f, 0f, 0f, 0.35f), new Vector2(0f, -2f));
+
+            btn.targetGraphic = faceImg;
+            root.gameObject.AddComponent<UIButtonJuice>();
+            return btn;
+        }
+
+        public static Button CreateIconCircleButton(Transform parent, string name, Sprite iconSprite, Color faceColor, Color rimColor, float diameter)
+        {
+            var root = CreatePanel(parent, name, rimColor, new Vector2(diameter, diameter), false);
+            root.GetComponent<Image>().sprite = CircleSprite;
+            root.GetComponent<Image>().type = Image.Type.Simple;
+            var btn = root.gameObject.AddComponent<Button>();
+
+            var faceGo = new GameObject("Face");
+            faceGo.transform.SetParent(root, false);
+            var faceImg = faceGo.AddComponent<Image>();
+            faceImg.sprite = CircleSprite;
+            faceImg.type = Image.Type.Simple;
+            faceImg.color = faceColor;
+            var faceRt = faceGo.GetComponent<RectTransform>();
+            faceRt.anchorMin = Vector2.zero; faceRt.anchorMax = Vector2.one;
+            faceRt.offsetMin = new Vector2(5f, 9f); faceRt.offsetMax = new Vector2(-5f, -5f);
+
+            var iconGo = new GameObject("Icon");
+            iconGo.transform.SetParent(faceGo.transform, false);
+            var iconImg = iconGo.AddComponent<Image>();
+            iconImg.sprite = iconSprite;
+            iconImg.preserveAspect = true;
+            iconImg.raycastTarget = false;
+            Stretch(iconImg.rectTransform, diameter * 0.22f);
+
+            btn.targetGraphic = faceImg;
+            root.gameObject.AddComponent<UIButtonJuice>();
+            return btn;
         }
     }
 

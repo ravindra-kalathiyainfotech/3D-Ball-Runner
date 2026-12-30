@@ -24,6 +24,9 @@ namespace BallRunner.Camera
 
         [Header("Menu Orbit")]
         public bool orbitMode = false;
+        public bool orbitPingPong = false;
+        public float orbitBaseAngle = 16f;
+        public float orbitAmplitude = 18f;
         public float orbitSpeedDeg = 5.2f;
         public float orbitDistance = 11.8f;
         public float orbitHeight = 4.6f;
@@ -52,11 +55,20 @@ namespace BallRunner.Camera
         {
             if (orbitMode)
             {
-                _orbitAngle += orbitSpeedDeg * Time.unscaledDeltaTime;
-                float rad = _orbitAngle * Mathf.Deg2Rad;
-                Vector3 orbitPos = orbitCenter + new Vector3(Mathf.Sin(rad) * orbitDistance, orbitHeight + Mathf.Sin(rad * 1.5f) * 0.5f, -Mathf.Cos(rad) * orbitDistance);
+                float rad;
+                if (orbitPingPong)
+                {
+                    float sway = orbitBaseAngle + Mathf.Sin(Time.unscaledTime * orbitSpeedDeg * 0.14f) * orbitAmplitude;
+                    rad = sway * Mathf.Deg2Rad;
+                }
+                else
+                {
+                    _orbitAngle += orbitSpeedDeg * Time.unscaledDeltaTime;
+                    rad = _orbitAngle * Mathf.Deg2Rad;
+                }
+                Vector3 orbitPos = orbitCenter + new Vector3(Mathf.Sin(rad) * orbitDistance, orbitHeight + Mathf.Sin(rad * 1.5f) * 0.35f, -Mathf.Cos(rad) * orbitDistance);
                 transform.position = orbitPos;
-                transform.LookAt(orbitCenter + Vector3.up * 0.7f);
+                transform.LookAt(orbitCenter + Vector3.up * 0.55f);
                 return;
             }
 
